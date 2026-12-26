@@ -9,6 +9,8 @@ export function CategoryRail({
   onSelectCategory: (category: string) => void;
 }) {
   const scrollRef = useRef<HTMLDivElement | null>(null);
+  const pillRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const hasScrolledInitialRef = useRef(false);
   const [edges, setEdges] = useState({ showLeft: false, showRight: false });
 
   const updateEdges = useCallback(() => {
@@ -41,6 +43,38 @@ export function CategoryRail({
       ro?.disconnect();
     };
   }, [updateEdges]);
+
+  // Keep the active category pill scrolled into view on direct URLs, reloads, clicks, and Back/Forward
+  useEffect(() => {
+    const container = scrollRef.current;
+    const activeBtn = pillRefs.current[category];
+    if (!container || !activeBtn) return;
+
+    const isInitial = !hasScrolledInitialRef.current;
+    hasScrolledInitialRef.current = true;
+
+    const targetLeft = Math.max(
+      0,
+      Math.min(
+        container.scrollWidth - container.clientWidth,
+        activeBtn.offsetLeft -
+          container.clientWidth / 2 +
+          activeBtn.offsetWidth / 2
+      )
+    );
+
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    const behavior = isInitial || reduceMotion ? "auto" : "smooth";
+    if (typeof container.scrollTo === "function") {
+      container.scrollTo({ left: targetLeft, behavior });
+    } else {
+      container.scrollLeft = targetLeft;
+    }
+    updateEdges();
+  }, [category, updateEdges]);
 
   return (
     <section
@@ -78,16 +112,12 @@ export function CategoryRail({
             return (
               <button
                 key={item}
+                ref={(el) => {
+                  pillRefs.current[item] = el;
+                }}
                 type="button"
                 aria-pressed={isActive}
-                onClick={(e) => {
-                  onSelectCategory(item);
-                  e.currentTarget.scrollIntoView({
-                    behavior: "smooth",
-                    inline: "center",
-                    block: "nearest",
-                  });
-                }}
+                onClick={() => onSelectCategory(item)}
                 className={`category-pill shrink-0 px-3.5 py-1.5 rounded-full text-sm font-medium capitalize transition-colors border ${
                   isActive
                     ? "bg-[var(--accent)] text-white border-[var(--accent)]"
