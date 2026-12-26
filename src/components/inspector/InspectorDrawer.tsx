@@ -345,8 +345,10 @@ export function InspectorDrawer({
   // Use crisp light ink on dark preview surfaces when default dark ink is active
   const previewInkColor =
     inspectorSurface === "dark" && inspectorColor.toUpperCase() === "#0B1A17"
-      ? "#EBF4F2"
-      : inspectorSurface === "light" && inspectorColor.toUpperCase() === "#EBF4F2"
+      ? "#F4F4F5"
+      : inspectorSurface === "light" &&
+          (inspectorColor.toUpperCase() === "#F4F4F5" ||
+            inspectorColor.toUpperCase() === "#EBF4F2")
         ? "#0B1A17"
         : inspectorColor;
 
@@ -364,8 +366,8 @@ export function InspectorDrawer({
   const previewSurfaceClass =
     inspectorSurface === "dark"
       ? showGuides
-        ? "drafting-canvas-dark border-[#213832]"
-        : "bg-[#0B1513] border-[#213832]"
+        ? "drafting-canvas-dark border-[#27272A]"
+        : "bg-[#0F0F10] border-[#27272A]"
       : showGuides
         ? "drafting-canvas-light border-[var(--line)]"
         : "bg-[#FFFFFF] border-[var(--line)]";
@@ -500,7 +502,7 @@ export function InspectorDrawer({
                     aria-hidden="true"
                     className={`sm:hidden pointer-events-none absolute bottom-2.5 inset-x-0 text-center text-[10px] font-medium tracking-[0.01em] ${
                       inspectorSurface === "dark"
-                        ? "text-[rgba(235,244,242,0.5)]"
+                        ? "text-[rgba(244,244,245,0.5)]"
                         : "text-[rgba(11,26,23,0.42)]"
                     }`}
                   >
@@ -586,7 +588,7 @@ export function InspectorDrawer({
                           style={{
                             backgroundColor: isInk
                               ? inspectorSurface === "dark"
-                                ? "#EBF4F2"
+                                ? "#F4F4F5"
                                 : "#0B1A17"
                               : swatch.value,
                           }}

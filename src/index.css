@@ -40,25 +40,25 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --paper: #0b1513;
-  --surface: #11201d;
-  --surface-elevated: rgba(17, 32, 29, 0.94);
-  --toolbar-bg: rgba(11, 21, 19, 0.86);
-  --ink: #ebf4f2;
-  --ink-inverse: #061814;
-  --muted: #98b0aa;
-  --muted-subtle: rgba(235, 244, 242, 0.66);
-  --line: #213832;
-  --line-strong: #315048;
+  --paper: #0f0f10;
+  --surface: #18181b;
+  --surface-elevated: rgba(24, 24, 27, 0.94);
+  --toolbar-bg: rgba(15, 15, 16, 0.86);
+  --ink: #f4f4f5;
+  --ink-inverse: #09090b;
+  --muted: #a1a1aa;
+  --muted-subtle: rgba(244, 244, 245, 0.66);
+  --line: #27272a;
+  --line-strong: #3f3f46;
   --mint: #30e8c0;
   --accent: #22c5a2;
   --accent-hover: #30e8c0;
   --accent-soft: rgba(48, 232, 192, 0.14);
   --accent-ring: rgba(48, 232, 192, 0.28);
-  --draft-line: rgba(235, 244, 242, 0.055);
+  --draft-line: rgba(244, 244, 245, 0.06);
   --card-shadow-hover: 0 18px 36px -18px rgba(0, 0, 0, 0.58);
   --plate-shadow: 0 24px 64px -28px rgba(0, 0, 0, 0.62);
-  --backdrop: rgba(3, 8, 7, 0.62);
+  --backdrop: rgba(0, 0, 0, 0.62);
   --danger: #fb7185;
   --danger-soft: rgba(251, 113, 133, 0.14);
 }
