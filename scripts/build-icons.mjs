@@ -1,29 +1,26 @@
 import fs from "node:fs";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 
 const ROOT = process.cwd();
-const SRC_DIR = path.join(ROOT, "extracted-icons");
+const PKG_DIR = path.join(ROOT, "node_modules", "@bradleyhodges", "sfsymbols");
+const MODULE_DIR = path.join(PKG_DIR, "dist", "module");
 const OUT_DIR = path.join(ROOT, "public", "icons");
 const BY_CAT_DIR = path.join(OUT_DIR, "by-category");
 
-const srcIconsPath = path.join(SRC_DIR, "icons.json");
-const srcCatsPath = path.join(SRC_DIR, "categories.json");
-const outCatsPath = path.join(OUT_DIR, "categories.json");
-
-if (!fs.existsSync(srcIconsPath) || !fs.existsSync(srcCatsPath)) {
-  if (fs.existsSync(outCatsPath)) {
-    console.log("Using existing static icon JSON in public/icons/");
-    process.exit(0);
-  }
+const categoriesFile = path.join(MODULE_DIR, "_categories.js");
+if (!fs.existsSync(categoriesFile)) {
   console.error(
-    "ERROR: extracted-icons/icons.json and extracted-icons/categories.json are required to build static icon JSON."
+    "ERROR: node_modules/@bradleyhodges/sfsymbols/dist/module/_categories.js not found. Run npm install."
   );
   process.exit(1);
 }
 
-const rawIcons = JSON.parse(fs.readFileSync(srcIconsPath, "utf8"));
-const { categoryMappings: rawMappings } = JSON.parse(
-  fs.readFileSync(srcCatsPath, "utf8")
+const pkgMeta = JSON.parse(
+  fs.readFileSync(path.join(PKG_DIR, "package.json"), "utf8")
+);
+const { categoryMappings: rawMappings } = await import(
+  pathToFileURL(categoriesFile).href
 );
 
 // Upstream meta-categories are release logs or animation capability tags, not topic categories.
@@ -68,13 +65,20 @@ function classifyOrphan(name) {
   return "objects__tools";
 }
 
+function hasModuleFile(name) {
+  return (
+    /^sf[A-Za-z0-9_]+$/.test(name) &&
+    fs.existsSync(path.join(MODULE_DIR, `${name}.js`))
+  );
+}
+
 // Build clean topic-only categoryMappings (no meta-categories, no duplicates)
 const categoryMappings = {};
 const iconToCats = new Map();
 
 for (const [catKey, names] of Object.entries(rawMappings)) {
   if (META_CATEGORIES.has(catKey)) continue;
-  const unique = Array.from(new Set(names)).filter((n) => Boolean(rawIcons[n]));
+  const unique = Array.from(new Set(names)).filter(hasModuleFile);
   categoryMappings[catKey] = unique;
   for (const n of unique) {
     if (!iconToCats.has(n)) iconToCats.set(n, []);
@@ -88,7 +92,7 @@ for (const catKey of META_CATEGORIES) {
   const names = rawMappings[catKey];
   if (!Array.isArray(names)) continue;
   for (const name of names) {
-    if (!rawIcons[name] || iconToCats.has(name)) continue;
+    if (iconToCats.has(name) || !hasModuleFile(name)) continue;
     const target = classifyOrphan(name);
     if (!categoryMappings[target]) categoryMappings[target] = [];
     categoryMappings[target].push(name);
@@ -97,9 +101,31 @@ for (const catKey of META_CATEGORIES) {
   }
 }
 
-// Keep categories sorted inside each mapping & icon metadata clean
+// Load only the referenced sf*.js modules in bounded parallel batches
+const allNames = Array.from(iconToCats.keys());
+const rawIcons = new Map();
+const BATCH_SIZE = 128;
+
+for (let i = 0; i < allNames.length; i += BATCH_SIZE) {
+  const batch = allNames.slice(i, i + BATCH_SIZE);
+  const loaded = await Promise.all(
+    batch.map(async (name) => {
+      const mod = await import(
+        pathToFileURL(path.join(MODULE_DIR, `${name}.js`)).href
+      );
+      const data = mod[name] ?? mod.default;
+      if (!data || typeof data !== "object") return null;
+      return [name, data];
+    })
+  );
+  for (const entry of loaded) {
+    if (entry) rawIcons.set(entry[0], entry[1]);
+  }
+}
+
 const cleanIcon = (name) => {
-  const icon = rawIcons[name];
+  const icon = rawIcons.get(name);
+  if (!icon) return null;
   const cats = iconToCats.get(name);
   if (!cats || cats.length === 0) return icon;
   return { ...icon, categories: cats };
@@ -122,8 +148,9 @@ for (const [catKey, names] of Object.entries(categoryMappings)) {
   const safeKey = catKey.replace(/[^a-zA-Z0-9_-]/g, "_");
   const shard = {};
   for (const name of names) {
-    if (!rawIcons[name]) continue;
-    shard[name] = cleanIcon(name);
+    const icon = cleanIcon(name);
+    if (!icon) continue;
+    shard[name] = icon;
     if (!symbolMap[name]) {
       symbolMap[name] = safeKey;
     }
@@ -131,23 +158,6 @@ for (const [catKey, names] of Object.entries(categoryMappings)) {
   const filename = `${safeKey}.json`;
   fs.writeFileSync(path.join(BY_CAT_DIR, filename), JSON.stringify(shard));
   writtenShards.add(filename);
-  shardCount += 1;
-}
-
-// 3. Catch any non-alias icons not listed under any category into an "other" shard
-const otherShard = {};
-for (const [name, icon] of Object.entries(rawIcons)) {
-  if (!symbolMap[name] && !icon.aliasOf) {
-    otherShard[name] = icon;
-    symbolMap[name] = "other";
-  }
-}
-if (Object.keys(otherShard).length > 0) {
-  fs.writeFileSync(
-    path.join(BY_CAT_DIR, "other.json"),
-    JSON.stringify(otherShard)
-  );
-  writtenShards.add("other.json");
   shardCount += 1;
 }
 
@@ -166,7 +176,7 @@ fs.writeFileSync(
 fs.writeFileSync(
   path.join(OUT_DIR, "meta.json"),
   JSON.stringify({
-    version: "8.1.3",
+    version: pkgMeta.version,
     totalIcons: Object.keys(symbolMap).length,
     categoryShards: shardCount,
   })

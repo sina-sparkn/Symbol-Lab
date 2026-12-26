@@ -24,7 +24,7 @@
 
 ```bash
 npm install
-npm run build:icons   # Generates gitignored public/icons/*.json from extracted-icons/
+npm run build:icons   # Generates gitignored public/icons/*.json from @bradleyhodges/sfsymbols
 npm run dev
 ```
 
@@ -41,7 +41,7 @@ npm run preview     # Preview production build
 
 ## Architecture
 
-- `scripts/build-icons.mjs` — Converts `extracted-icons/` into static per-category JSON shards served from `'self'` (no third-party JS execution)
+- `scripts/build-icons.mjs` — Converts `node_modules/@bradleyhodges/sfsymbols/dist/module/` into static per-category JSON shards served from `'self'` (no third-party JS execution)
 - `src/services/symbolRepository.ts` — Static JSON shard fetcher with deduplication, timeouts, `cache: "reload"` retries, validation, and bounded LRU cache
 - `src/services/export.ts` — Props-accepting React JSX component generator (`toJsx`), XML-safe `toSvg`, PNG helper, zero-dep CRC32+STORE ZIP builder
 - `src/lib/search/searchEngine.ts` — Precomputed index, weighted ranking, Levenshtein fuzzy match, highlighting, related-symbol lookup
