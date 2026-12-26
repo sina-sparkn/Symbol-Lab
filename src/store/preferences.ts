@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { createConsentAwareStorage } from "@/store/consent";
 import {
   COLOR_TTL_MS,
   Categories,
@@ -154,6 +155,7 @@ export const usePreferencesStore = create<PreferencesState>()(
     {
       name: "sf-symbols-preferences",
       version: 2,
+      storage: createConsentAwareStorage("preferences"),
       migrate: (persistedState: unknown) => {
         const p = (persistedState ?? {}) as Partial<PreferencesState>;
         return {

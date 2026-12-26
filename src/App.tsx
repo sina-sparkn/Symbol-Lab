@@ -30,6 +30,7 @@ import { EmptyState } from "@/components/library/EmptyState";
 import { LibraryHeader } from "@/components/library/LibraryHeader";
 import { Toolbar } from "@/components/library/Toolbar";
 import { SymbolCard } from "@/components/symbol-card/SymbolCard";
+import { CookieNotice } from "@/components/ui/CookieNotice";
 import { NotFound } from "@/components/ui/NotFound";
 import { Toast } from "@/components/ui/Toast";
 
@@ -66,6 +67,7 @@ function App() {
           onCycleTheme={cycleTheme}
           onGoHome={() => navigateTo("/")}
         />
+        <CookieNotice />
         <Toast />
       </>
     );
@@ -148,7 +150,6 @@ function SymbolsApp({
   const setBulkMode = useLibraryStore((s) => s.setBulkMode);
   const toggleBulkSelected = useLibraryStore((s) => s.toggleBulkSelected);
   const selectAllBulk = useLibraryStore((s) => s.selectAllBulk);
-  const clearBulkSelected = useLibraryStore((s) => s.clearBulkSelected);
 
   // Search history & toast stores
   const recentSearches = useSearchStore((s) => s.recentSearches);
@@ -795,43 +796,42 @@ function SymbolsApp({
         <BackToTop hidden={bulkMode} />
       </div>
 
-      {bulkMode && (
-        <BulkBar
-          selectedCount={bulkSelected.length}
-          visibleCount={visibleIcons.length}
-          collections={collections}
-          exporting={exportingZip}
-          onSelectVisible={() => {
-            const remaining = MAX_BULK_EXPORT_COUNT - bulkSelected.length;
-            if (remaining <= 0) {
-              showToast(
-                `Maximum ${MAX_BULK_EXPORT_COUNT} symbols per ZIP archive`,
-                true
-              );
-              return;
-            }
-            const next = visibleIcons
-              .map((i) => i.iconName)
-              .filter((n) => !bulkSet.has(n));
-            if (next.length > remaining) {
-              showToast(
-                `Selected up to ${MAX_BULK_EXPORT_COUNT} symbols (export cap)`
-              );
-            }
-            selectAllBulk(next.slice(0, remaining));
-          }}
-          onCopyNames={() => void handleCopyBulkNames()}
-          onExportZip={() => void handleExportZip()}
-          onAddToCollection={(colId) => {
-            addSymbolsToCollection(colId, bulkSelected);
-            const col = collections.find((c) => c.id === colId);
+      <BulkBar
+        isOpen={bulkMode}
+        selectedCount={bulkSelected.length}
+        visibleCount={visibleIcons.length}
+        collections={collections}
+        exporting={exportingZip}
+        onSelectVisible={() => {
+          const remaining = MAX_BULK_EXPORT_COUNT - bulkSelected.length;
+          if (remaining <= 0) {
             showToast(
-              `Added ${bulkSelected.length} to "${col?.name ?? "collection"}"`
+              `Maximum ${MAX_BULK_EXPORT_COUNT} symbols per ZIP archive`,
+              true
             );
-          }}
-          onClear={clearBulkSelected}
-        />
-      )}
+            return;
+          }
+          const next = visibleIcons
+            .map((i) => i.iconName)
+            .filter((n) => !bulkSet.has(n));
+          if (next.length > remaining) {
+            showToast(
+              `Selected up to ${MAX_BULK_EXPORT_COUNT} symbols (export cap)`
+            );
+          }
+          selectAllBulk(next.slice(0, remaining));
+        }}
+        onCopyNames={() => void handleCopyBulkNames()}
+        onExportZip={() => void handleExportZip()}
+        onAddToCollection={(colId) => {
+          addSymbolsToCollection(colId, bulkSelected);
+          const col = collections.find((c) => c.id === colId);
+          showToast(
+            `Added ${bulkSelected.length} to "${col?.name ?? "collection"}"`
+          );
+        }}
+        onDone={() => setBulkMode(false)}
+      />
 
       <InspectorDrawer
         selectedIcon={selectedIcon}
@@ -882,6 +882,7 @@ function SymbolsApp({
         onCopy={(text, label) => void handleCopy(text, label)}
       />
 
+      <CookieNotice />
       <Toast />
     </div>
   );

@@ -4,6 +4,7 @@ import {
   DEFAULT_TINT_COLOR,
   MAX_BULK_EXPORT_COUNT,
 } from "@/constants/symbols";
+import { useConsentStore } from "@/store/consent";
 import { useLibraryStore } from "@/store/library";
 import { usePreferencesStore } from "@/store/preferences";
 import { useSearchStore } from "@/store/search";
@@ -31,6 +32,13 @@ describe("domain stores", () => {
       bulkSelected: [],
     });
     useSearchStore.setState({ recentSearches: [] });
+    useConsentStore.setState({
+      decided: false,
+      reopened: false,
+      preferences: true,
+      cache: true,
+      updatedAt: null,
+    });
   });
 
   it("validates color hex and expires persisted tint after 24 hours", () => {
@@ -115,5 +123,30 @@ describe("domain stores", () => {
     expect(list).toHaveLength(8);
     expect(list[0]).toBe("QUERY5");
     vi.restoreAllMocks();
+  });
+
+  it("clears and blocks optional storage keys when user chooses essential only", () => {
+    localStorage.setItem("sf-symbols-preferences", '{"state":{}}');
+    localStorage.setItem("sf-symbols-search-history", '{"state":{}}');
+    localStorage.setItem("sf-symbols-icon-cache:v3:8.1.3", "{}");
+    localStorage.setItem("sf-symbols-categories:v3:8.1.3", "{}");
+
+    useConsentStore.getState().essentialOnly();
+    expect(useConsentStore.getState().decided).toBe(true);
+    expect(localStorage.getItem("sf-symbols-preferences")).toBeNull();
+    expect(localStorage.getItem("sf-symbols-search-history")).toBeNull();
+    expect(localStorage.getItem("sf-symbols-icon-cache:v3:8.1.3")).toBeNull();
+    expect(localStorage.getItem("sf-symbols-categories:v3:8.1.3")).toBeNull();
+
+    // Subsequent writes to preferences/search history are skipped while opted out
+    usePreferencesStore.getState().setTheme("dark");
+    useSearchStore.getState().addSearch("heart");
+    expect(localStorage.getItem("sf-symbols-preferences")).toBeNull();
+    expect(localStorage.getItem("sf-symbols-search-history")).toBeNull();
+
+    // Re-enabling restores persistence
+    useConsentStore.getState().acceptAll();
+    useSearchStore.getState().addSearch("star");
+    expect(localStorage.getItem("sf-symbols-search-history")).not.toBeNull();
   });
 });

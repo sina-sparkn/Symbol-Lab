@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://sf-symbols.vercel.app/sitemap.xml
+Agentmap: https://sf-symbols.vercel.app/.well-known/ard.json

@@ -133,7 +133,7 @@ export const SymbolCard = memo(function SymbolCard({
             e.stopPropagation();
             onCopyJsx(toJsx(icon, 24, "currentColor"), icon.iconName);
           }}
-          className={`quick-copy absolute inset-x-2.5 bottom-2.5 h-9 rounded-xl inline-flex items-center justify-center gap-1.5 text-xs font-semibold active:scale-[0.97] ${
+          className={`quick-copy absolute inset-x-2 bottom-2 h-9 rounded-lg inline-flex items-center justify-center gap-1.5 text-xs font-semibold active:scale-[0.97] ${
             isCopied
               ? "bg-[var(--mint)] text-[#062922] shadow-[0_6px_16px_-6px_rgba(48,232,192,0.7)]"
               : "bg-[var(--ink)] text-[var(--ink-inverse)] hover:bg-[var(--accent)] hover:text-[var(--ink-inverse)] shadow-[0_8px_20px_-10px_rgba(11,26,23,0.45)]"

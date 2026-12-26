@@ -4,6 +4,7 @@ import {
   removeStorage,
   writeStorageJson,
 } from "@/lib/storage/safeStorage";
+import { isOptionalStorageAllowed } from "@/store/consent";
 import type {
   BatchLoadResult,
   CategoryMappings,
@@ -15,8 +16,8 @@ import type {
 const FILLED_RE = /Fill(?:ed)?(?=[A-Z0-9]|$)/;
 const REQUEST_TIMEOUT_MS = 8000;
 const MAX_RETRIES = 2;
-const PERSIST_CACHE_KEY = `sf-symbols-icon-cache:v3:${CDN_PACKAGE_VERSION}`;
-const PERSIST_CATEGORIES_KEY = `sf-symbols-categories:v3:${CDN_PACKAGE_VERSION}`;
+const PERSIST_CACHE_KEY = `sf-symbols-icon-cache:v4:${CDN_PACKAGE_VERSION}`;
+const PERSIST_CATEGORIES_KEY = `sf-symbols-categories:v4:${CDN_PACKAGE_VERSION}`;
 const MAX_PERSISTED_ICONS = 280;
 
 export const iconCache = new Map<string, SymbolIcon>();
@@ -49,6 +50,7 @@ function touchOrder(name: string) {
 function hydratePersistentCache() {
   if (persistentHydrated) return;
   persistentHydrated = true;
+  if (!isOptionalStorageAllowed("cache")) return;
   const saved = readStorageJson<PersistedIconCache>(PERSIST_CACHE_KEY);
   if (!saved || saved.version !== CDN_PACKAGE_VERSION || !saved.entries) {
     return;
@@ -66,9 +68,16 @@ function hydratePersistentCache() {
 }
 
 function schedulePersistCache() {
-  if (typeof window === "undefined" || persistTimer !== null) return;
+  if (
+    typeof window === "undefined" ||
+    persistTimer !== null ||
+    !isOptionalStorageAllowed("cache")
+  ) {
+    return;
+  }
   persistTimer = window.setTimeout(() => {
     persistTimer = null;
+    if (!isOptionalStorageAllowed("cache")) return;
     const entries: Record<string, SymbolIcon> = {};
     const validOrder: string[] = [];
     for (const name of iconAccessOrder) {
@@ -309,10 +318,12 @@ export async function loadCategoryMappings(
         }
         const mappings = data as CategoryMappings;
         categoryMappingsCache = mappings;
-        writeStorageJson(PERSIST_CATEGORIES_KEY, {
-          version: CDN_PACKAGE_VERSION,
-          mappings,
-        });
+        if (isOptionalStorageAllowed("cache")) {
+          writeStorageJson(PERSIST_CATEGORIES_KEY, {
+            version: CDN_PACKAGE_VERSION,
+            mappings,
+          });
+        }
         return mappings;
       })
       .catch((err) => {

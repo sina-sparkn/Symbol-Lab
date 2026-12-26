@@ -131,6 +131,40 @@ const cleanIcon = (name) => {
   return { ...icon, categories: cats };
 };
 
+// Drop numbered upstream clone icons (e.g. "arrow.backward.square.fill 2")
+// only when the unnumbered base icon exists with byte-for-byte identical geometry.
+const geomKey = (icon) =>
+  `${icon.viewBox}|${icon.svgPathData
+    .map((p) => `${p.d}|${p.fill ?? ""}|${p.fillOpacity ?? ""}`)
+    .join(";;")}`;
+
+const bySourceName = new Map();
+for (const icon of rawIcons.values()) {
+  if (typeof icon.sourceName === "string") {
+    bySourceName.set(icon.sourceName, icon);
+  }
+}
+
+const duplicateNames = new Set();
+for (const [name, icon] of rawIcons.entries()) {
+  if (typeof icon.sourceName !== "string" || !/ \d+(?=\.|$)/.test(icon.sourceName)) {
+    continue;
+  }
+  const baseName = icon.sourceName.replace(/ \d+(?=\.|$)/g, "");
+  const baseIcon = bySourceName.get(baseName);
+  if (baseIcon && baseIcon !== icon && geomKey(baseIcon) === geomKey(icon)) {
+    duplicateNames.add(name);
+  }
+}
+
+if (duplicateNames.size > 0) {
+  for (const catKey of Object.keys(categoryMappings)) {
+    categoryMappings[catKey] = categoryMappings[catKey].filter(
+      (n) => !duplicateNames.has(n)
+    );
+  }
+}
+
 fs.mkdirSync(BY_CAT_DIR, { recursive: true });
 
 // 1. Write category index (tiny startup payload)
@@ -183,5 +217,5 @@ fs.writeFileSync(
 );
 
 console.log(
-  `Built ${shardCount} static JSON shards (${Object.keys(symbolMap).length} icons, re-homed ${rehomedCount} from removed meta-categories) in public/icons/`
+  `Built ${shardCount} static JSON shards (${Object.keys(symbolMap).length} icons, re-homed ${rehomedCount}, removed ${duplicateNames.size} duplicate clones) in public/icons/`
 );

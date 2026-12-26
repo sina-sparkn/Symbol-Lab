@@ -1,0 +1,42 @@
+{
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "Symbol Lab",
+    "identifier": "sf-symbols.vercel.app"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:sf-symbols.vercel.app:docs:llms-txt",
+      "displayName": "Symbol Lab Overview (llms.txt)",
+      "type": "text/markdown",
+      "url": "https://sf-symbols.vercel.app/llms.txt",
+      "description": "Structured overview of Symbol Lab, its 28 icon categories, reusable React JSX component export, SVG export, and licensing notice.",
+      "representativeQueries": [
+        "What is Symbol Lab and what icon categories does it offer?",
+        "How do I copy React JSX icon components from Symbol Lab?",
+        "What licensing terms apply to Symbol Lab artwork?"
+      ],
+      "trustManifest": {
+        "identity": {
+          "publisher": "sf-symbols.vercel.app"
+        }
+      }
+    },
+    {
+      "identifier": "urn:air:sf-symbols.vercel.app:catalog:icons",
+      "displayName": "Symbol Lab Static Icon Category Index",
+      "type": "application/json",
+      "url": "https://sf-symbols.vercel.app/icons/categories.json",
+      "description": "Static JSON mapping of 28 organized categories to available symbol identifiers in Symbol Lab (not affiliated with Apple Inc.).",
+      "representativeQueries": [
+        "List all icon categories available in Symbol Lab",
+        "Find vector icon names in the arrows or gaming category"
+      ],
+      "trustManifest": {
+        "identity": {
+          "publisher": "sf-symbols.vercel.app"
+        }
+      }
+    }
+  ]
+}

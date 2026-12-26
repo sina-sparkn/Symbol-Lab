@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { createConsentAwareStorage } from "@/store/consent";
 
 const MAX_RECENT_SEARCHES = 8;
 
@@ -35,6 +36,7 @@ export const useSearchStore = create<SearchHistoryState>()(
     {
       name: "sf-symbols-search-history",
       version: 1,
+      storage: createConsentAwareStorage("preferences"),
       merge: (persisted, current) => {
         const p = (persisted ?? {}) as Partial<SearchHistoryState>;
         const list = Array.isArray(p.recentSearches)
