@@ -266,8 +266,16 @@ export function Toolbar({
             </button>
 
             {/* Count */}
-            <div className="text-xs font-medium text-[var(--muted)] whitespace-nowrap text-right tabular-nums pl-1">
-              {loading ? "Loading" : `${resultCount.toLocaleString()} symbols`}
+            <div className="text-xs font-medium text-[var(--muted)] whitespace-nowrap text-right tabular-nums pl-1 min-w-[78px] flex items-center justify-end">
+              {loading ? (
+                <span
+                  role="status"
+                  aria-label="Loading symbols"
+                  className="studio-shimmer-bar inline-block w-16 h-2.5 rounded-full"
+                />
+              ) : (
+                `${resultCount.toLocaleString()} symbols`
+              )}
             </div>
           </div>
         </div>

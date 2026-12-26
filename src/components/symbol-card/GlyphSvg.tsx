@@ -26,6 +26,7 @@ export function GlyphSvg({
       height={height}
       viewBox={vbString}
       fill={color ?? "currentColor"}
+      style={color ? { color } : undefined}
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
       className={
@@ -38,7 +39,8 @@ export function GlyphSvg({
         <path
           key={idx}
           d={path.d}
-          fill={path.fill}
+          // Omit redundant "currentColor" so <svg fill={color}> tints brand icons too
+          fill={path.fill && path.fill !== "currentColor" ? path.fill : undefined}
           fillOpacity={path.fillOpacity}
         />
       ))}

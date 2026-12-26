@@ -118,4 +118,19 @@ describe("export utilities", () => {
     expect(vb.minX + vb.width).toBeGreaterThan(22);
     expect(vb.minY + vb.height).toBeGreaterThan(24);
   });
+
+  it("omits redundant currentColor on path elements so brand icons accept tint color", () => {
+    const brandLike: SymbolIcon = {
+      ...sampleIcon,
+      iconName: "sfBrandGithub",
+      sourceName: "github",
+      svgPathData: [{ d: "M0 0h10v10H0z", fill: "currentColor" }],
+    };
+    const jsx = toJsx(brandLike, { size: 32, color: "#30E8C0" });
+    const svg = toSvg(brandLike, { size: 32, color: "#30E8C0" });
+    expect(jsx).toContain("fill={color}");
+    expect(jsx).not.toContain('fill="currentColor"');
+    expect(svg).toContain('fill="#30E8C0"');
+    expect(svg).not.toContain('fill="currentColor"');
+  });
 });

@@ -518,7 +518,12 @@ export function InspectorDrawer({
                   >
                     <div
                       className="h-10 flex items-center justify-center"
-                      style={{ color: inspectorColor === "#0B1A17" ? "var(--ink)" : inspectorColor }}
+                      style={{
+                        color:
+                          inspectorColor.toUpperCase() === "#0B1A17"
+                            ? "var(--ink)"
+                            : inspectorColor,
+                      }}
                     >
                       <GlyphSvg icon={selectedIcon} size={sz} />
                     </div>
@@ -734,33 +739,33 @@ export function InspectorDrawer({
                 getBrandAlias(selectedIcon.iconName) ||
                 selectedIcon.keywords?.length) && (
                 <div className="shrink-0 rounded-xl border border-[var(--line)] bg-[var(--paper)] p-4 flex flex-col gap-3 text-xs">
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="flex flex-wrap items-start gap-x-6 gap-y-3">
                     {selectedIcon.family && (
-                      <div>
-                        <span className="text-[var(--muted)] block text-[11px]">
+                      <div className="min-w-0 flex-1 basis-[180px]">
+                        <span className="text-[var(--muted)] block text-[11px] mb-0.5">
                           Family
                         </span>
-                        <span className="font-mono-code text-[var(--ink)]">
+                        <span className="font-mono-code text-[var(--ink)] block [overflow-wrap:anywhere]">
                           {selectedIcon.family}
                         </span>
                       </div>
                     )}
                     {selectedIcon.style && (
-                      <div>
-                        <span className="text-[var(--muted)] block text-[11px]">
+                      <div className="shrink-0">
+                        <span className="text-[var(--muted)] block text-[11px] mb-0.5">
                           Style
                         </span>
-                        <span className="font-mono-code text-[var(--ink)]">
+                        <span className="font-mono-code text-[var(--ink)] block [overflow-wrap:anywhere]">
                           {selectedIcon.style}
                         </span>
                       </div>
                     )}
                     {getBrandAlias(selectedIcon.iconName) && (
-                      <div>
-                        <span className="text-[var(--muted)] block text-[11px]">
+                      <div className="min-w-0">
+                        <span className="text-[var(--muted)] block text-[11px] mb-0.5">
                           Alias
                         </span>
-                        <span className="font-mono-code text-[var(--ink)]">
+                        <span className="font-mono-code text-[var(--ink)] block [overflow-wrap:anywhere]">
                           {getBrandAlias(selectedIcon.iconName)}
                         </span>
                       </div>

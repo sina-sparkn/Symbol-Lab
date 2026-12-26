@@ -169,7 +169,7 @@ export function LibraryHeader({
               />
               <button
                 type="submit"
-                className="px-3 py-1.5 rounded-full bg-[var(--ink)] text-[var(--ink-inverse)] text-xs font-semibold hover:bg-[var(--accent)] hover:text-white transition-colors"
+                className="px-3 py-1.5 rounded-full bg-[var(--ink)] text-[var(--ink-inverse)] text-xs font-semibold hover:bg-[var(--accent)] hover:text-[var(--ink-inverse)] transition-colors"
               >
                 Save
               </button>

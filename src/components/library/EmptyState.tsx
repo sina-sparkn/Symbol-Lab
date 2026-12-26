@@ -100,7 +100,7 @@ export function EmptyState({
           <button
             type="button"
             onClick={onClearSearch}
-            className="px-4 py-2 rounded-full bg-[var(--ink)] text-[var(--ink-inverse)] text-sm font-semibold hover:bg-[var(--accent)] hover:text-white transition-colors"
+            className="px-4 py-2 rounded-full bg-[var(--ink)] text-[var(--ink-inverse)] text-sm font-semibold hover:bg-[var(--accent)] hover:text-[var(--ink-inverse)] transition-colors"
           >
             Clear search
           </button>

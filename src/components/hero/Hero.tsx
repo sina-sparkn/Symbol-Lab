@@ -13,6 +13,7 @@ type HeroProps = {
   specimenCardRef: React.RefObject<HTMLDivElement>;
   specimenGlyphRef: React.RefObject<HTMLDivElement>;
   onBrowse: () => void;
+  onOpenLibrary: () => void;
   onOpenInspector: (icon: SymbolIcon) => void;
 };
 
@@ -23,6 +24,7 @@ export function Hero({
   specimenCardRef,
   specimenGlyphRef,
   onBrowse,
+  onOpenLibrary,
   onOpenInspector,
 }: HeroProps) {
   const [heroIcon, setHeroIcon] = useState<SymbolIcon | null>(null);
@@ -242,13 +244,10 @@ export function Hero({
           </button>
           <button
             type="button"
-            disabled={!heroIcon}
-            onClick={() => {
-              if (heroIcon) onOpenInspector(heroIcon);
-            }}
-            className="px-5 py-2.5 rounded-full border border-[var(--line-strong)] bg-[var(--surface)] text-[var(--ink)] text-sm font-medium hover:border-[var(--ink)] disabled:opacity-50 transition-colors"
+            onClick={onOpenLibrary}
+            className="px-5 py-2.5 rounded-full border border-[var(--line-strong)] bg-[var(--surface)] text-[var(--ink)] text-sm font-medium hover:border-[var(--ink)] transition-colors"
           >
-            Open inspector
+            Open library
           </button>
         </div>
       </div>
@@ -298,7 +297,11 @@ export function Hero({
                 {heroIcon ? (
                   <GlyphSvg icon={heroIcon} size={108} />
                 ) : (
-                  <div className="w-24 h-24 rounded-2xl bg-[var(--paper)] animate-pulse" />
+                  <div
+                    role="status"
+                    aria-label="Loading symbol preview"
+                    className="w-24 h-24 rounded-2xl studio-shimmer-bar"
+                  />
                 )}
               </div>
             </div>
@@ -307,9 +310,15 @@ export function Hero({
           <div className="relative z-10 border-t border-[var(--line)] bg-[var(--surface-elevated)] px-4 py-2.5 flex items-center justify-between gap-2 text-xs">
             <span
               ref={labelRef}
-              className="font-mono-code text-[var(--ink)] truncate will-change-transform origin-left"
+              className="font-mono-code text-[var(--ink)] truncate will-change-transform origin-left flex items-center gap-2 min-h-[18px]"
             >
-              {heroIcon?.sourceName ?? "loading"}
+              {heroIcon ? (
+                heroIcon.sourceName
+              ) : (
+                <span className="inline-flex items-center gap-1.5" aria-hidden="true">
+                  <span className="studio-shimmer-bar inline-block w-24 h-2.5 rounded-full" />
+                </span>
+              )}
             </span>
             <span className="text-[var(--muted)] shrink-0">Click to inspect</span>
           </div>

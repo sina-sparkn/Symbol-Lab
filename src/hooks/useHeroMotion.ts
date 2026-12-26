@@ -21,11 +21,13 @@ export function useHeroMotion({
   loading: boolean;
   visibleIcons: SymbolIcon[];
 }) {
-  const batchTriggersRef = useRef<ScrollTrigger[]>([]);
+  const revealObserverRef = useRef<IntersectionObserver | null>(null);
+  const pendingRevealRef = useRef<Set<HTMLElement>>(new Set());
 
   const clearCardBatches = useCallback(() => {
-    for (const st of batchTriggersRef.current) st.kill();
-    batchTriggersRef.current = [];
+    revealObserverRef.current?.disconnect();
+    revealObserverRef.current = null;
+    pendingRevealRef.current.clear();
   }, []);
 
   useEffect(() => {
@@ -38,7 +40,7 @@ export function useHeroMotion({
     return () => window.cancelAnimationFrame(id);
   }, [visibleIcons.length, loading]);
 
-  // Smooth card reveal without flickering already-visible reused cards
+  // Smooth card reveal using IntersectionObserver so fast scrolls & jumps never leave invisible gaps
   useEffect(() => {
     if (loading || visibleIcons.length === 0 || !gridRef.current) return;
 
@@ -58,14 +60,15 @@ export function useHeroMotion({
       return;
     }
 
-    gsap.set(unqueued, { autoAlpha: 0, y: 18, scale: 0.96 });
-    const revealBatch = (batch: Element[]) => {
-      gsap.to(batch, {
+    const revealElements = (els: Element[]) => {
+      if (els.length === 0) return;
+      els.forEach((el) => el.setAttribute("data-revealed", "true"));
+      gsap.to(els, {
         autoAlpha: 1,
         y: 0,
         scale: 1,
-        duration: 0.45,
-        stagger: { each: 0.025, from: "start" },
+        duration: 0.42,
+        stagger: { each: 0.022, from: "start" },
         ease: "power3.out",
         force3D: true,
         overwrite: "auto",
@@ -73,16 +76,93 @@ export function useHeroMotion({
       });
     };
 
-    const created = ScrollTrigger.batch(unqueued, {
-      start: "top bottom+=80",
-      interval: 0.05,
-      batchMax: 12,
-      once: true,
-      onEnter: revealBatch,
-      onEnterBack: revealBatch,
-    });
-    batchTriggersRef.current.push(...created);
-    ScrollTrigger.refresh();
+    const vh = window.innerHeight;
+    const aboveOrVisible: HTMLElement[] = [];
+    const below: HTMLElement[] = [];
+
+    for (const el of unqueued) {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < vh + 120) {
+        aboveOrVisible.push(el);
+      } else {
+        below.push(el);
+      }
+    }
+
+    // Never hide cards already above or inside the viewport
+    const scrolledPast = aboveOrVisible.filter(
+      (el) => el.getBoundingClientRect().bottom <= 0
+    );
+    const inView = aboveOrVisible.filter(
+      (el) => el.getBoundingClientRect().bottom > 0
+    );
+
+    if (scrolledPast.length > 0) {
+      scrolledPast.forEach((el) => el.setAttribute("data-revealed", "true"));
+      gsap.set(scrolledPast, { clearProps: "transform,opacity,visibility" });
+    }
+    if (inView.length > 0) {
+      gsap.set(inView, { autoAlpha: 0, y: 16, scale: 0.97 });
+      revealElements(inView);
+    }
+
+    if (below.length === 0) return;
+    gsap.set(below, { autoAlpha: 0, y: 16, scale: 0.97 });
+
+    if (!revealObserverRef.current) {
+      revealObserverRef.current = new IntersectionObserver(
+        (entries, observer) => {
+          const toReveal: Element[] = [];
+          for (const entry of entries) {
+            if (
+              entry.isIntersecting ||
+              entry.boundingClientRect.top < window.innerHeight + 140
+            ) {
+              toReveal.push(entry.target);
+              pendingRevealRef.current.delete(entry.target as HTMLElement);
+              observer.unobserve(entry.target);
+            }
+          }
+          revealElements(toReveal);
+        },
+        { rootMargin: "0px 0px 140px 0px" }
+      );
+    }
+
+    for (const el of below) {
+      pendingRevealRef.current.add(el);
+      revealObserverRef.current.observe(el);
+    }
+
+    const sweep = () => {
+      if (pendingRevealRef.current.size === 0) return;
+      const limit = window.innerHeight + 140;
+      const passed: HTMLElement[] = [];
+      const visible: HTMLElement[] = [];
+      for (const el of pendingRevealRef.current) {
+        if (!el.isConnected) {
+          pendingRevealRef.current.delete(el);
+          continue;
+        }
+        const rect = el.getBoundingClientRect();
+        if (rect.top < limit) {
+          pendingRevealRef.current.delete(el);
+          revealObserverRef.current?.unobserve(el);
+          if (rect.bottom <= 0) passed.push(el);
+          else visible.push(el);
+        }
+      }
+      if (passed.length > 0) {
+        passed.forEach((el) => el.setAttribute("data-revealed", "true"));
+        gsap.set(passed, { clearProps: "transform,opacity,visibility" });
+      }
+      revealElements(visible);
+    };
+
+    window.addEventListener("scroll", sweep, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", sweep);
+    };
   }, [loading, visibleIcons, gridRef]);
 
   // Page-load GSAP choreography, hero cursor tilt, and scroll parallax

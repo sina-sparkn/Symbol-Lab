@@ -103,6 +103,7 @@ export function ColorPickerPopover({
       if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
         const valid = normalizeHex(hexDraft);
         if (valid) commitHex(valid);
+        else setHexDraft(color.toUpperCase());
         setOpen(false);
       }
     };
@@ -110,6 +111,7 @@ export function ColorPickerPopover({
       if (e.key === "Escape") {
         e.preventDefault();
         e.stopPropagation();
+        setHexDraft(color.toUpperCase());
         setOpen(false);
       }
     };
@@ -119,7 +121,7 @@ export function ColorPickerPopover({
       window.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("keydown", onKeyDown, true);
     };
-  }, [open, hexDraft, commitHex]);
+  }, [open, hexDraft, color, commitHex]);
 
   // Pure local preview updates during pointer drag — commit once on pointerup
   const updateSvPreview = useCallback((clientX: number, clientY: number) => {
@@ -354,7 +356,7 @@ export function ColorPickerPopover({
                 commitHex(valid);
                 setOpen(false);
               }}
-              className="px-2.5 py-1.5 rounded-lg bg-[var(--ink)] text-[var(--ink-inverse)] text-xs font-semibold hover:bg-[var(--accent)] hover:text-white transition-colors shrink-0"
+              className="px-2.5 py-1.5 rounded-lg bg-[var(--ink)] text-[var(--ink-inverse)] text-xs font-semibold hover:bg-[var(--accent)] hover:text-[var(--ink-inverse)] transition-colors shrink-0"
             >
               Done
             </button>

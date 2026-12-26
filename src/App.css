@@ -188,3 +188,32 @@ mark.search-hl {
   padding: 0 0.1rem;
   font-weight: 600;
 }
+
+/* Symbol Lab shimmer loader */
+@keyframes studio-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.studio-shimmer-bar {
+  background: linear-gradient(
+    90deg,
+    var(--line) 0%,
+    var(--surface) 45%,
+    var(--accent-soft) 50%,
+    var(--surface) 55%,
+    var(--line) 100%
+  );
+  background-size: 200% 100%;
+  animation: studio-shimmer 1.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-shimmer-bar {
+    animation: none;
+  }
+}

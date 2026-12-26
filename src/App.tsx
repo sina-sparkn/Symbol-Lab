@@ -58,7 +58,6 @@ function App() {
           theme={resolvedTheme}
           onCycleTheme={cycleTheme}
           onGoHome={() => navigateTo("/")}
-          onOpenLibrary={() => navigateTo("/library")}
         />
         <Toast />
       </>
@@ -530,7 +529,6 @@ function SymbolsApp({
 
         <Header
           theme={resolvedTheme}
-          isLibraryActive={view !== "category"}
           onCycleTheme={onCycleTheme}
           onGoHome={() => {
             setView("category");
@@ -538,14 +536,6 @@ function SymbolsApp({
             setCurrentPage(1);
             setSearchQuery("");
             onNavigateTo("/");
-          }}
-          onOpenLibrary={() => {
-            if (view === "category") {
-              handleSelectView("favorites");
-              window.scrollTo({ top: 0, behavior: "auto" });
-            } else {
-              handleSelectView("category");
-            }
           }}
         />
 
@@ -561,6 +551,10 @@ function SymbolsApp({
                 document
                   .getElementById("library")
                   ?.scrollIntoView({ behavior: "smooth" });
+              }}
+              onOpenLibrary={() => {
+                handleSelectView("favorites");
+                window.scrollTo({ top: 0, behavior: "auto" });
               }}
               onOpenInspector={(icon) => openInspector(icon, "hero")}
             />

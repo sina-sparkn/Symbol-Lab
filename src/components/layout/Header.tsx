@@ -3,16 +3,12 @@ import type { ResolvedTheme } from "@/types/symbol";
 
 export function Header({
   theme,
-  isLibraryActive = false,
   onCycleTheme,
   onGoHome,
-  onOpenLibrary,
 }: {
   theme: ResolvedTheme;
-  isLibraryActive?: boolean;
   onCycleTheme: () => void;
   onGoHome: () => void;
-  onOpenLibrary: () => void;
 }) {
   return (
     <header className="w-full max-w-[1440px] mx-auto px-3.5 min-[375px]:px-5 md:px-10 lg:px-14 pt-6 pb-4 flex items-center justify-between gap-2 min-[375px]:gap-3">
@@ -36,22 +32,6 @@ export function Header({
       </a>
 
       <nav className="flex items-center gap-1.5 min-[375px]:gap-2 shrink-0" aria-label="Primary">
-        <a
-          href="/library"
-          onClick={(e) => {
-            e.preventDefault();
-            onOpenLibrary();
-          }}
-          aria-current={isLibraryActive ? "page" : undefined}
-          className={`inline-flex items-center justify-center gap-1.5 h-8 sm:h-9 px-2.5 sm:px-3.5 rounded-full border text-xs sm:text-sm font-medium transition-colors whitespace-nowrap ${
-            isLibraryActive
-              ? "bg-[var(--accent-soft)] border-[var(--accent)] text-[var(--accent)]"
-              : "bg-[var(--surface)] border-[var(--line)] text-[var(--muted)] hover:text-[var(--ink)] hover:border-[var(--line-strong)]"
-          }`}
-        >
-          Library
-        </a>
-
         <button
           type="button"
           onClick={onCycleTheme}
@@ -71,7 +51,7 @@ export function Header({
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Star on GitHub"
-          className="group whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-medium w-8 h-8 min-[360px]:w-auto min-[360px]:h-auto min-[360px]:px-3 min-[360px]:py-1.5 sm:px-4 sm:py-2 rounded-full bg-[var(--ink)] text-[var(--ink-inverse)] hover:bg-[var(--accent)] hover:text-white transition-colors"
+          className="group whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-medium w-8 h-8 min-[360px]:w-auto min-[360px]:h-auto min-[360px]:px-3 min-[360px]:py-1.5 sm:px-4 sm:py-2 rounded-full bg-[var(--ink)] text-[var(--ink-inverse)] hover:opacity-85 active:scale-[0.98] transition-all"
         >
           <svg
             width="14"
@@ -83,7 +63,7 @@ export function Header({
             strokeLinecap="round"
             strokeLinejoin="round"
             aria-hidden="true"
-            className="shrink-0 transition-transform duration-200 group-hover:scale-110 group-hover:fill-[var(--mint)] group-hover:stroke-[var(--mint)]"
+            className="shrink-0 transition-transform duration-200 group-hover:scale-110 group-hover:fill-current"
           >
             <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
           </svg>

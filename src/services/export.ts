@@ -88,7 +88,10 @@ export function toJsx(
 
   const paths = icon.svgPathData
     .map((p) => {
-      const fill = p.fill ? ` fill="${escapeXmlAttr(p.fill)}"` : "";
+      const fill =
+        p.fill && p.fill !== "currentColor"
+          ? ` fill="${escapeXmlAttr(p.fill)}"`
+          : "";
       const opacity =
         typeof p.fillOpacity === "number" && Number.isFinite(p.fillOpacity)
           ? ` fillOpacity={${p.fillOpacity}}`
@@ -133,7 +136,10 @@ export function toSvg(icon: SymbolIcon, options: number | ExportOptions = 24, le
 
   const paths = icon.svgPathData
     .map((p) => {
-      const fill = p.fill ? ` fill="${escapeXmlAttr(p.fill)}"` : "";
+      const fill =
+        p.fill && p.fill !== "currentColor"
+          ? ` fill="${escapeXmlAttr(p.fill)}"`
+          : "";
       const opacity =
         typeof p.fillOpacity === "number" && Number.isFinite(p.fillOpacity)
           ? ` fill-opacity="${p.fillOpacity}"`
