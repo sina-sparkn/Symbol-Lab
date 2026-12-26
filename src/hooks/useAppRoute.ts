@@ -17,22 +17,29 @@ export function useAppRoute() {
   }, []);
 
   const pushRoute = useCallback(
-    (target: Parameters<typeof buildRouteUrl>[0]) => {
+    (
+      target: Parameters<typeof buildRouteUrl>[0],
+      state: Record<string, unknown> = {}
+    ) => {
       const url = buildRouteUrl(target);
       const current = `${window.location.pathname}${window.location.search}`;
       if (url !== current) {
-        window.history.pushState({}, "", url);
+        window.history.pushState(state, "", url);
       }
     },
     []
   );
 
   const replaceRoute = useCallback(
-    (target: Parameters<typeof buildRouteUrl>[0]) => {
+    (
+      target: Parameters<typeof buildRouteUrl>[0],
+      state?: Record<string, unknown>
+    ) => {
       const url = buildRouteUrl(target);
       const current = `${window.location.pathname}${window.location.search}`;
-      if (url !== current) {
-        window.history.replaceState({}, "", url);
+      const nextState = state ?? window.history.state ?? {};
+      if (url !== current || state !== undefined) {
+        window.history.replaceState(nextState, "", url);
       }
     },
     []

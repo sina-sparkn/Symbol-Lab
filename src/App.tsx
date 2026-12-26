@@ -220,16 +220,28 @@ function SymbolsApp({
   // Sync browser Back/Forward route transitions
   useEffect(() => {
     if (!routeAppliedRef.current || lastSyncedRouteRef.current === route) return;
+    const prev = lastSyncedRouteRef.current;
     lastSyncedRouteRef.current = route;
-    if (route.category && route.category !== category) {
-      setCategory(route.category);
+    const listChanged =
+      prev.kind !== "home" ||
+      prev.category !== route.category ||
+      prev.filter !== route.filter ||
+      prev.view !== route.view ||
+      prev.collectionId !== route.collectionId ||
+      prev.query !== route.query ||
+      prev.scope !== route.scope;
+
+    if (listChanged) {
+      if (route.category && route.category !== category) {
+        setCategory(route.category);
+      }
+      setSelectedOption(route.filter);
+      setCurrentPage(1);
+      setView(route.view);
+      setActiveCollectionId(route.collectionId ?? null);
+      setSearchQuery(route.query);
+      setSearchScope(route.scope);
     }
-    setSelectedOption(route.filter);
-    setCurrentPage(1);
-    setView(route.view);
-    setActiveCollectionId(route.collectionId ?? null);
-    setSearchQuery(route.query);
-    setSearchScope(route.scope);
     if (!route.symbolSourceName && selectedIcon) {
       setSelectedIcon(null);
     }
@@ -254,6 +266,20 @@ function SymbolsApp({
         if (!active) return;
         pendingSymbolRouteRef.current = null;
         if (res.loaded[0]) {
+          // Ensure hardware/browser Back closes the drawer instead of exiting a deep-linked tab
+          if (!window.history.state?.symbolInspector) {
+            const symbolUrl = `${window.location.pathname}${window.location.search}`;
+            onReplaceRoute({
+              category: route.category ?? category,
+              symbolSourceName: null,
+              query: route.query,
+              filter: route.filter,
+              scope: route.scope,
+              view: route.view,
+              collectionId: route.collectionId ?? null,
+            });
+            window.history.pushState({ symbolInspector: true }, "", symbolUrl);
+          }
           stepDirectionRef.current = 0;
           setInspectorSource("hero");
           setSelectedIcon(res.loaded[0]);
@@ -266,6 +292,8 @@ function SymbolsApp({
     return () => {
       active = false;
     };
+    // Intentionally re-run only when deep-linked symbol or index changes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [route.symbolSourceName, allSymbolNames, addRecent]);
 
   // Use replaceState only for typing/filter/scope updates so Back skips keystrokes
@@ -337,15 +365,18 @@ function SymbolsApp({
       setInspectorSource(source);
       setSelectedIcon(icon);
       addRecent(icon.iconName);
-      onPushRoute({
-        category,
-        symbolSourceName: icon.sourceName,
-        query: searchQuery,
-        filter: selectedOption,
-        scope: searchScope,
-        view,
-        collectionId: activeCollectionId,
-      });
+      onPushRoute(
+        {
+          category,
+          symbolSourceName: icon.sourceName,
+          query: searchQuery,
+          filter: selectedOption,
+          scope: searchScope,
+          view,
+          collectionId: activeCollectionId,
+        },
+        { symbolInspector: true }
+      );
     },
     [
       addRecent,
@@ -360,18 +391,25 @@ function SymbolsApp({
   );
 
   const closeInspector = useCallback(() => {
+    if (window.history.state?.symbolInspector) {
+      window.history.back();
+      return;
+    }
     setSelectedIcon(null);
-    onPushRoute({
-      category,
-      symbolSourceName: null,
-      query: searchQuery,
-      filter: selectedOption,
-      scope: searchScope,
-      view,
-      collectionId: activeCollectionId,
-    });
+    onReplaceRoute(
+      {
+        category,
+        symbolSourceName: null,
+        query: searchQuery,
+        filter: selectedOption,
+        scope: searchScope,
+        view,
+        collectionId: activeCollectionId,
+      },
+      {}
+    );
   }, [
-    onPushRoute,
+    onReplaceRoute,
     category,
     searchQuery,
     selectedOption,
