@@ -4,28 +4,46 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#F6F7F9" />
+    <meta name="robots" content="index,follow" />
+    <meta name="author" content="Sina Zare" />
     <link rel="canonical" href="https://sf-symbols.vercel.app/" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" sizes="180x180" href="/images/SF-Symbols.png" />
+    <link
+      rel="preload"
+      as="font"
+      href="/font/Satoshi-Variable.ttf"
+      type="font/ttf"
+      crossorigin
+    />
     <meta
       name="description"
-      content="Symbol Lab — an independent, unaffiliated web tool for browsing, searching, inspecting, and copying vector symbols as React components or SVG."
+      content="Browse, search, and inspect 7,500+ vector icons across 28 categories. Copy reusable React JSX components, clean SVG markup, or export PNGs. Independent web tool by Sina Zare, not affiliated with Apple Inc."
     />
     <meta property="og:url" content="https://sf-symbols.vercel.app/" />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Symbol Lab by Sina Zare" />
+    <meta property="og:site_name" content="Symbol Lab" />
     <meta
       property="og:description"
-      content="Symbol Lab — an independent, unaffiliated web tool for browsing, searching, inspecting, and copying vector symbols as React components or SVG."
+      content="Browse, search, and inspect 7,500+ vector icons across 28 categories. Copy reusable React JSX components or clean SVG markup. Not affiliated with Apple Inc."
     />
-    <meta property="og:title" content="Symbol Lab by Sina Zare" />
+    <meta
+      property="og:title"
+      content="Symbol Lab — 7,500+ Vector Icons &amp; React SVG Components"
+    />
     <meta property="og:image" content="https://sf-symbols.vercel.app/images/banner.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="601" />
+    <meta property="og:image:alt" content="Symbol Lab vector icon workbench preview" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@AlphaSparkn" />
-    <meta name="twitter:title" content="Symbol Lab by Sina Zare" />
+    <meta
+      name="twitter:title"
+      content="Symbol Lab — 7,500+ Vector Icons &amp; React SVG Components"
+    />
     <meta
       name="twitter:description"
-      content="Symbol Lab — an independent, unaffiliated web tool for browsing, searching, inspecting, and copying vector symbols as React components or SVG."
+      content="Browse, search, and inspect 7,500+ vector icons across 28 categories. Copy reusable React JSX components or clean SVG markup. Not affiliated with Apple Inc."
     />
     <meta name="twitter:image" content="https://sf-symbols.vercel.app/images/banner.png" />
     <script src="/theme-init.js"></script>
@@ -37,7 +55,19 @@
         "url": "https://sf-symbols.vercel.app/",
         "applicationCategory": "DeveloperApplication",
         "operatingSystem": "Web",
-        "description": "Independent web tool for browsing, searching, inspecting, and copying vector symbols. Not affiliated with Apple Inc.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "featureList": [
+          "Search 7,500+ vector icons with typo tolerance and synonyms",
+          "Browse 28 organized icon categories",
+          "Copy reusable React JSX icon components accepting size, color, and props",
+          "Copy clean SVG markup and export ZIP archives",
+          "Interactive optical inspector with light and dark surfaces"
+        ],
+        "description": "Independent web tool for browsing, searching, inspecting, and copying vector icons as React JSX components or SVG. Not affiliated with Apple Inc.",
         "author": {
           "@type": "Person",
           "name": "Sina Zare",
@@ -45,10 +75,21 @@
         }
       }
     </script>
-    <title>Symbol Lab by Sina Zare</title>
+    <title>Symbol Lab — 7,500+ Vector Icons &amp; React SVG Components</title>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <main>
+        <h1>Symbol Lab — 7,500+ Vector Icons &amp; React SVG Components</h1>
+        <p>
+          Browse, search, and inspect vector symbols across 28 categories and copy
+          them as reusable React JSX components or clean SVG markup. Independent
+          project by Sina Zare, not affiliated with Apple Inc.
+        </p>
+        <p>Enable JavaScript to use the interactive search and inspector workbench.</p>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

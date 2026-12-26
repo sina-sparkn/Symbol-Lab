@@ -1,0 +1,53 @@
+# Symbol Lab
+
+> Independent web workbench by Sina Zare for browsing, searching, inspecting, and copying 7,500+ vector icons across 28 categories as reusable React JSX components or clean SVG markup. Not affiliated with, endorsed by, or sponsored by Apple Inc.
+
+## Overview
+
+- Website: https://sf-symbols.vercel.app/
+- Source code: https://github.com/sina-sparkn/Symbol-Lab
+- Author: Sina Zare (https://github.com/sina-sparkn)
+- Price: Free web tool (no sign-up required)
+
+## Key Features
+
+- **Reusable React JSX components**: Copy JSX emits `export function <Name>Icon({ size, color, ...props })` components with clean `viewBox` framing and preserved aspect ratio.
+- **SVG & bulk ZIP export**: Copy clean SVG markup, or select up to 25 symbols to download as a ZIP archive (technical archive cap).
+- **Weighted search**: Search across all 7,500+ symbols with synonym expansion, typo tolerance, match highlighting, and category filtering.
+- **Optical inspector**: Light/dark preview surfaces, optical drafting guides, live sizing, tinting with 24-hour persistence, and variants/related symbols.
+- **Local library**: Save Favorites, browse Recent history, and create custom Collections in the browser (`localStorage`, no account required).
+
+## Categories
+
+- [Accessibility](https://sf-symbols.vercel.app/category/accessibility)
+- [Arrows](https://sf-symbols.vercel.app/category/arrows)
+- [Automotive](https://sf-symbols.vercel.app/category/automotive)
+- [Brands](https://sf-symbols.vercel.app/category/brands)
+- [Camera & Photos](https://sf-symbols.vercel.app/category/camera-and-photos)
+- [Commerce](https://sf-symbols.vercel.app/category/commerce)
+- [Communication](https://sf-symbols.vercel.app/category/communication)
+- [Connectivity](https://sf-symbols.vercel.app/category/connectivity)
+- [Devices](https://sf-symbols.vercel.app/category/devices)
+- [Editing](https://sf-symbols.vercel.app/category/editing)
+- [Fitness](https://sf-symbols.vercel.app/category/fitness)
+- [Gaming](https://sf-symbols.vercel.app/category/gaming)
+- [Health](https://sf-symbols.vercel.app/category/health)
+- [Home](https://sf-symbols.vercel.app/category/home)
+- [Human](https://sf-symbols.vercel.app/category/human)
+- [Indices](https://sf-symbols.vercel.app/category/indices)
+- [Keyboard](https://sf-symbols.vercel.app/category/keyboard)
+- [Maps](https://sf-symbols.vercel.app/category/maps)
+- [Math](https://sf-symbols.vercel.app/category/math)
+- [Media](https://sf-symbols.vercel.app/category/media)
+- [Nature](https://sf-symbols.vercel.app/category/nature)
+- [Objects & Tools](https://sf-symbols.vercel.app/category/objects-and-tools)
+- [Privacy & Security](https://sf-symbols.vercel.app/category/privacy-and-security)
+- [Shapes](https://sf-symbols.vercel.app/category/shapes)
+- [Text Formatting](https://sf-symbols.vercel.app/category/text-formatting)
+- [Time](https://sf-symbols.vercel.app/category/time)
+- [Transportation](https://sf-symbols.vercel.app/category/transportation)
+- [Weather](https://sf-symbols.vercel.app/category/weather)
+
+## Licensing Notice
+
+Application source code is MIT licensed (Copyright 2026 Sina Zare). Vector artwork displayed in this tool originates from Apple's symbol library via the third-party wrapper package `@bradleyhodges/sfsymbols` (MIT). Apple's Xcode and Apple SDKs Agreement restricts use of Apple symbol artwork to Apple platforms; non-Apple-platform use and redistribution are not clearly permitted. Symbol Lab does not grant rights to Apple's artwork.

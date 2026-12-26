@@ -5,6 +5,7 @@ import { useAppRoute } from "@/hooks/useAppRoute";
 import { useBulkExport } from "@/hooks/useBulkExport";
 import { useHeroMotion } from "@/hooks/useHeroMotion";
 import { useKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts";
+import { useRouteSeo } from "@/hooks/useRouteSeo";
 import { useSymbolLibrary } from "@/hooks/useSymbolLibrary";
 import { useTheme } from "@/hooks/useTheme";
 import type { AppRoute } from "@/lib/router/routes";
@@ -49,6 +50,12 @@ function App() {
           : "dark";
     setTheme(next);
   }, [theme, resolvedTheme, setTheme]);
+
+  useRouteSeo({
+    kind: "not-found",
+    pathname: route.kind === "not-found" ? route.pathname : "/",
+    enabled: route.kind === "not-found",
+  });
 
   if (route.kind === "not-found") {
     return (
@@ -199,6 +206,14 @@ function SymbolsApp({
     gridRef,
     loading,
     visibleIcons,
+  });
+
+  // Keep document title, meta description, canonical URL, and robots synced with interactive navigation
+  useRouteSeo({
+    kind: "home",
+    view,
+    category,
+    symbolSourceName: selectedIcon?.sourceName ?? null,
   });
 
   // Apply initial route params once

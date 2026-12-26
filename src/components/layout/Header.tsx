@@ -23,7 +23,9 @@ export function Header({
       >
         <img
           src="/images/SF-Symbols.png"
-          alt=""
+          alt="Symbol Lab logo"
+          width={32}
+          height={32}
           className="w-7 h-7 min-[375px]:w-8 min-[375px]:h-8 rounded-lg transition-transform duration-300 group-hover:scale-105"
         />
         <span className="text-[15px] min-[375px]:text-base sm:text-lg font-bold tracking-[-0.025em] whitespace-nowrap">
