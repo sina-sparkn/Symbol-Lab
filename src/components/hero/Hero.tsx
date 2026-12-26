@@ -220,7 +220,7 @@ export function Hero({
       <div className="md:col-span-7 flex flex-col items-start">
         <div className="overflow-hidden pb-3 pr-3">
           <h1 className="hero-line text-[clamp(2.5rem,6.2vw,5.6rem)] font-bold tracking-[-0.04em] leading-[1.08] text-[var(--ink)]">
-            Symbol Lab
+            Symbol Lab 2.0
           </h1>
         </div>
         <div className="overflow-hidden pb-2">
